@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustGuard Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-0: #050b14;
+      --bg-1: #0a1628;
+      --bg-2: #0f2040;
+      --bg-3: #162952;
+      --accent: #3b82f6;
+      --accent-dim: rgba(59,130,246,0.15);
+      --accent-glow: rgba(59,130,246,0.3);
+      --safe: #10b981;
+      --safe-glow: rgba(16,185,129,0.3);
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --critical: #dc2626;
+      --email: #8b5cf6;
+      --email-glow: rgba(139,92,246,0.3);
+      --text-1: #f0f4f8;
+      --text-2: #94a3b8;
+      --text-3: #475569;
+      --border: rgba(255,255,255,0.06);
+      --radius: 8px;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-ui: 'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      width: 390px;
+      min-height: 580px;
+      background: var(--bg-0);
+      color: var(--text-1);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────────────────── */
+    .header {
+      background: linear-gradient(145deg, #071b3a 0%, #0d2650 60%, #081f3a 100%);
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 140px; height: 140px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 3px 16px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .logo-text .name {
+      font-size: 15px; font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .logo-text .tagline {
+      font-size: 9px; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.1em;
+    }
+
+    /* ── App Mode Switcher (Web / Email) ────────────────────────────────────── */
+    .app-mode-toggle {
+      display: flex;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .app-mode-btn {
+      padding: 4px 10px;
+      border-radius: 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--font-ui);
+      transition: all 0.2s ease;
+      letter-spacing: 0.04em;
+    }
+
+    .app-mode-btn.active.web {
+      background: linear-gradient(135deg, #1e40af, #2563eb);
+      color: #fff;
+    }
+    .app-mode-btn.active.email {
+      background: linear-gradient(135deg, #5b21b6, #7c3aed);
+      color: #fff;
+    }
+
+    /* Power Button */
+    .power-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--text-3);
+      background: var(--bg-1);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      transition: all 0.25s ease;
+      color: var(--text-3);
+      flex-shrink: 0;
+    }
+    .power-btn.active {
+      border-color: var(--safe);
+      color: var(--safe);
+      box-shadow: 0 0 18px var(--safe-glow);
+    }
+    .power-btn.active:hover { transform: scale(1.08); }
+
+    /* ── Safety Score Display ────────────────────────────────────────────────── */
+    .score-section {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .score-ring {
+      position: relative;
+      width: 52px; height: 52px;
+      flex-shrink: 0;
+    }
+
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-ring .ring-bg { fill: none; stroke: var(--bg-3); stroke-width: 5; }
+    .score-ring .ring-fill {
+      fill: none;
+      stroke-width: 5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.6s ease, stroke 0.4s ease;
+    }
+
+    .score-ring .score-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+    }
+
+    .score-num {
+      font-size: 15px; font-weight: 600; line-height: 1;
+    }
+    .score-suffix { font-size: 8px; color: var(--text-3); }
+
+    .score-info .risk-level {
+      font-size: 13px; font-weight: 700;
+    }
+    .score-info .risk-url {
+      font-size: 9px; color: var(--text-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 220px; margin-top: 2px;
+      font-family: var(--font-mono);
+    }
+    .score-info .risk-desc {
+      font-size: 10px; color: var(--text-2); margin-top: 4px;
+    }
+
+    /* ── Mode Selector ──────────────────────────────────────────────────────── */
+    .mode-section { padding: 10px 14px 0; }
+
+    .section-label {
+      font-size: 9px; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--text-3); margin-bottom: 7px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .mode-btn {
+      padding: 7px 4px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-1);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+      color: var(--text-2);
+    }
+    .mode-btn:hover { background: var(--bg-2); }
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--text-1);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .mode-btn .mode-icon { font-size: 16px; margin-bottom: 2px; }
+    .mode-btn .mode-name { font-size: 9px; font-weight: 600; letter-spacing: 0.03em; }
+    .mode-btn .mode-desc { font-size: 8px; color: var(--text-3); margin-top: 1px; }
+
+    /* ── Stats Row ──────────────────────────────────────────────────────────── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      padding: 10px 14px 0;
+    }
+
+    .stat-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 20px; font-weight: 700;
+      color: var(--text-1);
+      font-family: var(--font-mono);
+      line-height: 1;
+    }
+    .stat-value.warn { color: var(--warn); }
+    .stat-value.danger { color: var(--danger); }
+    .stat-value.safe { color: var(--safe); }
+    .stat-key {
+      font-size: 8px; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-3); margin-top: 2px;
+    }
+
+    /* ── Tabs ───────────────────────────────────────────────────────────────── */
+    .tab-bar {
+      display: flex; padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      margin-top: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab {
+      padding: 7px 11px;
+      font-size: 10px; color: var(--text-3);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+      user-select: none;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab.email-tab.active { color: var(--email); border-bottom-color: var(--email); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── Network List ───────────────────────────────────────────────────────── */
+    .section { padding: 10px 14px 0; }
+
+    .network-list {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-height: 100px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--bg-3) transparent;
+    }
+
+    .network-item {
+      display: flex; align-items: center; gap: 7px;
+      padding: 5px 9px;
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+    }
+    .network-item:last-child { border-bottom: none; }
+    .net-icon { font-size: 11px; flex-shrink: 0; }
+    .net-url { flex: 1; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono); }
+    .net-badge { font-size: 8px; padding: 1px 5px; border-radius: 3px; flex-shrink: 0; }
+    .net-badge.tracker { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .net-badge.suspicious { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .net-badge.external { background: rgba(148,163,184,0.08); color: var(--text-3); }
+
+    .empty-state {
+      padding: 14px; text-align: center;
+      color: var(--text-3); font-size: 10px;
+    }
+
+    /* ── Cookie Panel ───────────────────────────────────────────────────────── */
+    .cookie-list {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .cookie-item {
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 9px;
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+    }
+    .cookie-item:last-child { border-bottom: none; }
+    .cookie-name { font-family: var(--font-mono); font-size: 10px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cookie-flag { font-size: 8px; padding: 1px 5px; border-radius: 3px; }
+    .cookie-flag.tracking { background: rgba(245,158,11,0.15); color: #fcd34d; }
+    .cookie-flag.auth { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+    .cookie-flag.supercookie { background: rgba(239,68,68,0.15); color: #fca5a5; }
+    .cookie-flag.risky { background: rgba(220,38,38,0.2); color: #f87171; }
+
+    /* ── Warnings Panel ─────────────────────────────────────────────────────── */
+    .warnings-panel { padding: 0 14px 10px; }
+
+    .warning-item {
+      display: flex; align-items: flex-start; gap: 7px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+    .warning-item.high { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); }
+    .warning-item.medium { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); }
+    .warning-item.low { background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.12); }
+    .warning-icon { flex-shrink: 0; }
+    .warning-text { color: var(--text-2); }
+
+    /* ── Scan Result ────────────────────────────────────────────────────────── */
+    .scan-result {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 10px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    .score-bar {
+      height: 3px; border-radius: 2px;
+      background: var(--bg-3); margin: 5px 0; overflow: hidden;
+    }
+    .score-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+
+    /* ── API Keys Tab ───────────────────────────────────────────────────────── */
+    .api-section { padding: 10px 14px; }
+
+    .api-input-group { margin-bottom: 8px; }
+    .api-label {
+      font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-3); margin-bottom: 4px; display: block;
+    }
+    .api-row { display: flex; gap: 5px; }
+    .api-input {
+      flex: 1; padding: 6px 9px;
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: 5px; color: var(--text-1);
+      font-family: var(--font-mono); font-size: 10px;
+      outline: none; transition: border-color 0.2s ease;
+    }
+    .api-input:focus { border-color: var(--accent); }
+    .api-save-btn {
+      padding: 6px 10px;
+      background: var(--accent); border: none; border-radius: 5px;
+      color: #fff; cursor: pointer; font-size: 10px; font-weight: 600;
+      font-family: var(--font-ui); transition: background 0.2s ease;
+    }
+    .api-save-btn:hover { background: #2563eb; }
+
+    .api-status {
+      font-size: 9px; margin-top: 3px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .api-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .api-dot.connected { background: var(--safe); }
+    .api-dot.disconnected { background: var(--text-3); }
+
+    .api-info {
+      background: rgba(59,130,246,0.06);
+      border: 1px solid rgba(59,130,246,0.15);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 9px;
+      color: var(--text-2);
+      line-height: 1.6;
+      margin-top: 6px;
+    }
+
+    /* ── Action Buttons ─────────────────────────────────────────────────────── */
+    .actions {
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .action-btn {
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--text-1);
+      cursor: pointer;
+      font-size: 11px; font-weight: 500;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.2s ease;
+      font-family: var(--font-ui);
+    }
+    .action-btn:hover { background: var(--bg-2); border-color: var(--text-3); }
+    .action-btn.primary {
+      background: linear-gradient(135deg, #1e40af, #2563eb);
+      border-color: var(--accent);
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+    .action-btn.primary:hover { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+    .action-btn.danger-btn { border-color: rgba(239,68,68,0.25); color: #fca5a5; }
+    .action-btn.danger-btn:hover { background: rgba(239,68,68,0.08); }
+    .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── Footer ─────────────────────────────────────────────────────────────── */
+    .footer {
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-status {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 9px; color: var(--text-3);
+    }
+    .status-pulse {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--safe);
+      animation: blink 2s infinite;
+    }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    .version { font-size: 9px; color: var(--text-3); font-family: var(--font-mono); }
+
+    /* ── Spinner ─────────────────────────────────────────────────────────────── */
+    .spinner {
+      display: inline-block; width: 12px; height: 12px;
+      border: 2px solid rgba(255,255,255,0.15);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle; margin-right: 4px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Email Mode Banner ───────────────────────────────────────────────────── */
+    .email-mode-banner {
+      display: none;
+      background: linear-gradient(90deg, rgba(91,33,182,0.3), rgba(124,58,237,0.15));
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 6px;
+      margin: 8px 14px 0;
+      padding: 7px 10px;
+      font-size: 10px;
+      color: #c4b5fd;
+    }
+    .email-mode-banner.active { display: flex; align-items: center; gap: 7px; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ──────────────────────────────────────────────────────────────── -->
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">
+        <div class="logo-icon">🛡</div>
+        <div class="logo-text">
+          <div class="name">TrustGuard Pro</div>
+          <div class="tagline">Zero-Trust Security</div>
+        </div>
+      </div>
+
+      <!-- Web / Email mode toggle -->
+      <div class="app-mode-toggle">
+        <button class="app-mode-btn active web" id="modeWeb">🌐 Web</button>
+        <button class="app-mode-btn email" id="modeEmail">📧 Email</button>
+      </div>
+
+      <button class="power-btn active" id="powerBtn" title="Enable/Disable TrustGuard">⏻</button>
+    </div>
+
+    <!-- Safety Score Ring -->
+    <div class="score-section" id="scoreSection">
+      <div class="score-ring">
+        <svg width="52" height="52" viewBox="0 0 52 52">
+          <circle class="ring-bg" cx="26" cy="26" r="22"/>
+          <circle class="ring-fill" id="ringFill" cx="26" cy="26" r="22"
+            stroke-dasharray="138.2" stroke-dashoffset="0" stroke="#10b981"/>
+        </svg>
+        <div class="score-text">
+          <span class="score-num" id="scoreNum" style="color:#10b981">100</span>
+          <span class="score-suffix">SAFE</span>
+        </div>
+      </div>
+      <div class="score-info">
+        <div class="risk-level" id="riskLabel" style="color:#10b981">✅ Page is Safe</div>
+        <div class="risk-url" id="riskUrl">Loading...</div>
+        <div class="risk-desc" id="riskDesc" style="color:var(--text-3)">Score: 100 = completely safe</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Email Mode Active Banner ─────────────────────────────────────────────── -->
+  <div class="email-mode-banner" id="emailBanner">
+    <span>📧</span>
+    <span>Email Mode active — hover email senders in Gmail, Outlook, Yahoo Mail to analyze them</span>
+  </div>
+
+  <!-- ── Protection Mode Selector ─────────────────────────────────────────────── -->
+  <div class="mode-section">
+    <div class="section-label">Protection Mode</div>
+    <div class="mode-grid">
+      <div class="mode-btn active" data-mode="active_tab" id="mode-active_tab">
+        <div class="mode-icon">🎯</div>
+        <div class="mode-name">Active Tab</div>
+        <div class="mode-desc">Current tab</div>
+      </div>
+      <div class="mode-btn" data-mode="screen_monitoring" id="mode-screen_monitoring">
+        <div class="mode-icon">🖥</div>
+        <div class="mode-name">Screen Monitor</div>
+        <div class="mode-desc">All media</div>
+      </div>
+      <div class="mode-btn" data-mode="snippet_scan" id="mode-snippet_scan">
+        <div class="mode-icon">✂</div>
+        <div class="mode-name">Snippet Scan</div>
+        <div class="mode-desc">Select region</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Stats ─────────────────────────────────────────────────────────────────── -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value" id="statRequests">0</div>
+      <div class="stat-key">Requests</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value warn" id="statTrackers">0</div>
+      <div class="stat-key">Trackers</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value danger" id="statSuspicious">0</div>
+      <div class="stat-key">Threats</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value safe" id="statCookies">0</div>
+      <div class="stat-key">Cookies</div>
+    </div>
+  </div>
+
+  <!-- ── Tabs ──────────────────────────────────────────────────────────────────── -->
+  <div class="tab-bar">
+    <div class="tab active" data-tab="network">Network</div>
+    <div class="tab" data-tab="cookies">Cookies</div>
+    <div class="tab" data-tab="warnings">Warnings</div>
+    <div class="tab" data-tab="scan">Scan</div>
+    <div class="tab" data-tab="apikeys">API Keys</div>
+  </div>
+
+  <!-- Network Tab -->
+  <div class="tab-content active" id="tab-network">
+    <div class="section" style="padding-bottom:4px">
+      <div class="section-label" style="margin-top:8px">Live Outbound Requests</div>
+      <div class="network-list" id="networkList">
+        <div class="empty-state">No requests captured yet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cookies Tab -->
+  <div class="tab-content" id="tab-cookies">
+    <div class="section" style="padding-bottom:4px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;margin-bottom:7px">
+        <div class="section-label" style="margin:0">Cookie Tracker</div>
+        <div style="font-size:9px;color:var(--text-3)">metadata only — no values stored</div>
+      </div>
+      <div class="cookie-list" id="cookieList">
+        <div class="empty-state">No cookies detected for this page</div>
+      </div>
+      <div id="cookieRiskSummary" style="margin-top:8px;font-size:10px;color:var(--text-2);padding:0 2px"></div>
+    </div>
+  </div>
+
+  <!-- Warnings Tab -->
+  <div class="tab-content" id="tab-warnings">
+    <div class="warnings-panel" style="padding-top:10px" id="warningsPanel">
+      <div class="empty-state">No warnings for this page</div>
+    </div>
+  </div>
+
+  <!-- Scan Tab -->
+  <div class="tab-content" id="tab-scan">
+    <div class="section" style="padding-bottom:4px;padding-top:10px">
+      <div class="scan-result" id="scanResult">
+        <div style="color:var(--text-3)">Run a scan to see results.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Keys Tab -->
+  <div class="tab-content" id="tab-apikeys">
+    <div class="api-section">
+      <div class="api-input-group">
+        <label class="api-label">Google Safe Browsing API Key (free)</label>
+        <div class="api-row">
+          <input type="password" class="api-input" id="gsbKeyInput" placeholder="AIza...">
+          <button class="api-save-btn" id="saveGsbKey">Save</button>
+        </div>
+        <div class="api-status">
+          <div class="api-dot disconnected" id="gsbDot"></div>
+          <span id="gsbStatus" style="font-size:9px;color:var(--text-3)">Not configured</span>
+        </div>
+      </div>
+
+      <div class="api-input-group">
+        <label class="api-label">AbuseIPDB API Key (1,000 free/day)</label>
+        <div class="api-row">
+          <input type="password" class="api-input" id="abuseKeyInput" placeholder="Key...">
+          <button class="api-save-btn" id="saveAbuseKey">Save</button>
+        </div>
+        <div class="api-status">
+          <div class="api-dot disconnected" id="abuseDot"></div>
+          <span id="abuseStatus" style="font-size:9px;color:var(--text-3)">Not configured</span>
+        </div>
+      </div>
+
+      <div class="api-info">
+        <strong style="color:var(--text-1)">🔑 Free API Keys</strong><br>
+        • <strong>Google Safe Browsing:</strong> console.cloud.google.com → Safe Browsing API → 10,000 req/day free<br>
+        • <strong>AbuseIPDB:</strong> abuseipdb.com/register → 1,000 req/day free<br><br>
+        Keys are stored locally (never sent to TrustGuard servers). APIs are only called when local heuristics flag a URL as suspicious.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Actions ───────────────────────────────────────────────────────────────── -->
+  <div class="actions">
+    <button class="action-btn primary" id="btnScanPage">🔍 Scan Page</button>
+    <button class="action-btn" id="btnSnippet">✂ Snippet Scan</button>
+    <button class="action-btn" id="btnScreenMonitor">🖥 Media Monitor</button>
+    <button class="action-btn danger-btn" id="btnClearData">🗑 Clear Data</button>
+  </div>
+
+  <!-- ── Footer ────────────────────────────────────────────────────────────────── -->
+  <div class="footer">
+    <div class="footer-status">
+      <div class="status-pulse" id="statusPulse"></div>
+      <span id="statusText">Monitoring active</span>
+    </div>
+    <div class="version">v2.0.0</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
